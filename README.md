@@ -10,6 +10,9 @@ A small e-commerce store built to exercise the [**AWS Emulator**](https://docs.a
 Everything AWS runs on the AWS Emulator at `https://127.0.0.1:9297`. The backend refuses to start
 without an emulator endpoint, so it can't reach real AWS by accident.
 
+<img width="1200" height="800" alt="Screenshot 2026-12-01 at 11 24 34 AM" src="https://github.com/user-attachments/assets/e4a8b381-e80f-4e5b-a2c8-dcad1736f97b" />
+
+
 ## Prerequisites
 
 - JDK 21 (the Gradle wrapper is committed)
