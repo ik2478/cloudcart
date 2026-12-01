@@ -14,7 +14,7 @@ without an emulator endpoint, so it can't reach real AWS by accident.
 
 - JDK 21 (the Gradle wrapper is committed)
 - Node.js 18+ and npm
-- Docker (Rancher Desktop here: its CLI is `~/.rd/bin/docker`)
+- Docker
 - AWS Emulator running in Docker on port 9297, with `~/.aws/emulator/9297.env` written
   (see "Emulator" below).You can also use the [aws-emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-agent.html) skills agent to install the emulator
 
@@ -76,8 +76,8 @@ The emulator keeps everything in memory. When it restarts, the table, bucket and
 gone, and the backend recreates and reseeds them on its next start.
 
 ```bash
-~/.rd/bin/docker ps --filter name=aws-emulator      # is it running?
-~/.rd/bin/docker stop aws-emulator                  # stop it (state is lost)
+docker ps --filter name=aws-emulator      # is it running?
+docker stop aws-emulator                  # stop it (state is lost)
 ( . ~/.aws/emulator/9297.env && aws dynamodb scan --table-name cloudcart-products --select COUNT )
 ( . ~/.aws/emulator/9297.env && aws s3 ls s3://cloudcart-images --recursive )
 ```
@@ -86,10 +86,10 @@ To start it again after stopping:
 
 ```bash
 mkdir -p ~/.aws/emulator/9297
-~/.rd/bin/docker run -d --rm --name aws-emulator --network aws-emulator \
-  --cap-drop ALL --security-opt no-new-privileges --read-only \
-  -p 127.0.0.1:9297:9297 \
-  -v "$HOME/.aws/emulator/9297:/home/emulator/.aws/emulator/9297" aws-emulator
+PORT=9297
+docker run --rm --memory=2g --memory-swap=2g -p 127.0.0.1:$PORT:$PORT \
+  -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" \
+  aws-emulator -p $PORT
 ```
 
 Telemetry is on by default. Add `-e EMULATOR_TELEMETRY=off` to that command to turn it off.
