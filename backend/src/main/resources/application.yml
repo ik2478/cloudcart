@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloudcart
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+cloudcart:
+  aws:
+    # Set by ~/.aws/emulator/9297.env (scripts/run-backend.sh sources it).
+    endpoint: ${AWS_ENDPOINT_URL:}
+    region: ${AWS_REGION:us-east-1}
+    ca-bundle: ${AWS_CA_BUNDLE:}
+    # Safety net: with no endpoint the SDK would call real AWS. Refuse unless explicitly allowed.
+    allow-real-aws: false
+    table-name: cloudcart-products
+    bucket-name: cloudcart-images
+  seed: true
