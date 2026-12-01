@@ -15,7 +15,7 @@ without an emulator endpoint, so it can't reach real AWS by accident.
 - JDK 21 (the Gradle wrapper is committed)
 - Node.js 18+ and npm
 - Docker
-- AWS Emulator running in Docker on port 9297, with `~/.aws/emulator/9297.env` written
+- AWS Emulator running in Docker on port 9297, with [`~/.aws/emulator/9297.env`](https://docs.aws.amazon.com/emulator/latest/userguide/point-sdk-to-emulator.html#point-sdk-env) written
   (see "Emulator" below).You can also use the [aws-emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-agent.html) skills agent to install the emulator
 
 ## Run it
