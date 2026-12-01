@@ -94,17 +94,69 @@ docker run --rm --memory=2g --memory-swap=2g -p 127.0.0.1:$PORT:$PORT \
 
 Telemetry is on by default. Add `-e EMULATOR_TELEMETRY=off` to that command to turn it off.
 
-## Layout
+## Project structure
 
 ```
-backend/src/main/java/com/example/cloudcart/
-  config/      AwsProperties, AwsConfig (SDK clients, emulator endpoint + CA)
-  bootstrap/   AwsResourceInitializer (table + bucket), CatalogSeeder (sample data)
-  model/       Product (DynamoDB bean)
-  repository/  ProductRepository (DynamoDB enhanced client)
-  service/     ProductService, ImageStorage (S3)
-  controller/  ProductController, ApiExceptionHandler
-frontend/src/
-  App.jsx, api.js, components/ (Header, Storefront, ProductModal, CartDrawer, Manage)
-scripts/       emulator-env.sh, run-backend.sh, test-backend.sh
+cloudcart/
+├── README.md
+├── .gitignore
+├── scripts/
+│   ├── emulator-env.sh                # Sourced by the others: checks the emulator is up, loads
+│   │                                  #   ~/.aws/emulator/9297.env, verifies account 000000000000
+│   ├── run-backend.sh                 # Starts the backend against the emulator (./gradlew bootRun)
+│   └── test-backend.sh                # Runs the backend tests against the emulator (./gradlew test)
+├── backend/                           # Spring Boot 4 + AWS SDK for Java v2 (Gradle, JDK 21)
+│   ├── build.gradle                   # Dependencies, AWS SDK BOM, test logging
+│   ├── settings.gradle
+│   ├── gradlew                        # Gradle wrapper (no local Gradle install needed)
+│   ├── gradle/wrapper/
+│   └── src/
+│       ├── main/
+│       │   ├── resources/
+│       │   │   └── application.yml    # Port, upload limits, emulator endpoint, table and bucket names
+│       │   └── java/com/example/cloudcart/
+│       │       ├── CloudCartApplication.java       # Entry point
+│       │       ├── config/
+│       │       │   ├── AwsProperties.java          # cloudcart.aws.* settings
+│       │       │   └── AwsConfig.java              # DynamoDB and S3 clients: emulator endpoint,
+│       │       │                                   #   path-style S3, trust for the emulator's CA
+│       │       ├── bootstrap/
+│       │       │   ├── AwsResourceInitializer.java # Creates the table and bucket before the server starts
+│       │       │   └── CatalogSeeder.java          # Seeds 8 sample products with generated SVG images
+│       │       ├── model/
+│       │       │   └── Product.java                # DynamoDB item (partition key: id)
+│       │       ├── dto/
+│       │       │   ├── ProductRequest.java         # Validated create/update body
+│       │       │   └── ProductResponse.java        # API response, with the image URL
+│       │       ├── repository/
+│       │       │   └── ProductRepository.java      # DynamoDB enhanced client: scan, get, put, delete
+│       │       ├── service/
+│       │       │   ├── ProductService.java         # Product logic, image attach/replace/delete
+│       │       │   ├── ImageStorage.java           # S3 put/get/delete, allowed image types
+│       │       │   └── NotFoundException.java
+│       │       └── controller/
+│       │           ├── ProductController.java      # REST API under /api/products
+│       │           └── ApiExceptionHandler.java    # Errors as {"error": "..."}; AWS errors as 502
+│       └── test/java/com/example/cloudcart/
+│           └── EmulatorIntegrationTest.java        # DynamoDB + S3 round trip on the emulator
+└── frontend/                          # React 18 + Vite
+    ├── package.json
+    ├── vite.config.js                 # Dev server on 5173, proxies /api to the backend on 8080
+    ├── index.html
+    └── src/
+        ├── main.jsx                   # React entry point
+        ├── App.jsx                    # Page shell: view switching, product loading, cart state
+        ├── api.js                     # Fetch wrapper for the backend API, price formatting
+        ├── styles.css                 # All styling
+        └── components/
+            ├── Header.jsx             # Logo, search, Shop/Manage tabs, cart button
+            ├── Storefront.jsx         # Hero, category chips, sorting, product grid
+            ├── ProductModal.jsx       # Product detail popup with quantity picker
+            ├── CartDrawer.jsx         # Slide-out cart with quantities, total, demo checkout
+            ├── Manage.jsx             # Add/edit/delete products, image upload, catalog table
+            └── ProductImage.jsx       # Product image with a placeholder when there is none
 ```
+
+Not committed (see `.gitignore`): `frontend/node_modules/`, `backend/build/`, `backend/.gradle/`
+and `.aws-emulator/` (local logs). The emulator's per-run files live in `~/.aws/emulator/9297/`,
+outside the repo.
