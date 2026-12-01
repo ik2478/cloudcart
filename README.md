@@ -1,6 +1,6 @@
 # CloudCart
 
-A small e-commerce store built to exercise the **AWS Emulator** locally.
+A small e-commerce store built to exercise the [**AWS Emulator**](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html) locally.
 
 - **Backend:** Java 21 + Spring Boot 4 (Gradle) + AWS SDK for Java v2
 - **Data:** Amazon DynamoDB table `cloudcart-products`
@@ -16,7 +16,7 @@ without an emulator endpoint, so it can't reach real AWS by accident.
 - Node.js 18+ and npm
 - Docker (Rancher Desktop here: its CLI is `~/.rd/bin/docker`)
 - AWS Emulator running in Docker on port 9297, with `~/.aws/emulator/9297.env` written
-  (see "Emulator" below)
+  (see "Emulator" below).You can also use the [aws-emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-agent.html) skills agent to install the emulator
 
 ## Run it
 
