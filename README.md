@@ -111,20 +111,13 @@ The emulator keeps everything in memory. When it restarts, the table, bucket and
 gone, and the backend recreates and reseeds them on its next start.
 
 ```bash
-docker ps --filter name=aws-emulator      # is it running?
-docker stop aws-emulator                  # stop it (state is lost)
-( . ~/.aws/emulator/9297.env && aws dynamodb scan --table-name cloudcart-products --select COUNT )
-( . ~/.aws/emulator/9297.env && aws s3 ls s3://cloudcart-images --recursive )
-```
-
-To start it again after stopping:
-
-```bash
 mkdir -p ~/.aws/emulator/9297
 PORT=9297
 docker run --rm --memory=2g --memory-swap=2g -p 127.0.0.1:$PORT:$PORT \
   -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" \
   aws-emulator -p $PORT
+( . ~/.aws/emulator/9297.env && aws dynamodb scan --table-name cloudcart-products --select COUNT )
+( . ~/.aws/emulator/9297.env && aws s3 ls s3://cloudcart-images --recursive )  
 ```
 
 Telemetry is on by default. Add `-e EMULATOR_TELEMETRY=off` to that command to turn it off.
