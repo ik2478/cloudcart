@@ -75,17 +75,43 @@ restarting the emulator.
 
 ## Emulator
 
-The emulator keeps everything in memory. When it restarts, the table, bucket and products are
-gone, and the backend recreates and reseeds them on its next start.
+### Build the image
 
-```bash
-docker ps --filter name=aws-emulator      # is it running?
-docker stop aws-emulator                  # stop it (state is lost)
-( . ~/.aws/emulator/9297.env && aws dynamodb scan --table-name cloudcart-products --select COUNT )
-( . ~/.aws/emulator/9297.env && aws s3 ls s3://cloudcart-images --recursive )
+There is no prebuilt AWS Emulator image. `emulator/Dockerfile` builds one from the latest LTS
+Linux package for your machine's CPU (arm64 or x86-64):
+
+```dockerfile
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023-minimal
+ARG TARGETARCH
+RUN case "$TARGETARCH" in arm64) a=aarch64 ;; amd64) a=x86_64 ;; *) exit 1 ;; esac \
+    && curl -fsSLo /tmp/aws-emulator.rpm \
+       "https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator-$a.rpm" \
+    && rpm -i /tmp/aws-emulator.rpm && rm /tmp/aws-emulator.rpm \
+    && mkdir -p /home/emulator && chown 1000 /home/emulator
+USER 1000
+ENV HOME=/home/emulator
+ENV PATH=/opt/aws-emulator/bin:$PATH
+EXPOSE 9297
+ENTRYPOINT ["aws-emulator", "-b", "0.0.0.0"]
 ```
 
-To start it again after stopping:
+It installs the emulator on Amazon Linux 2023, runs it as a non-root user (UID 1000) and starts it
+listening on all interfaces so Docker's port mapping can reach it. Arguments after the image name in
+`docker run` (such as `-p $PORT`) are appended to the `aws-emulator` command.
+
+Build it from the repo root:
+
+```bash
+docker build --pull --no-cache -t aws-emulator emulator
+```
+
+`--pull` fetches the newest base image and `--no-cache` downloads the emulator package again, so
+running the same command later upgrades the emulator.
+
+### Run and manage it
+
+The emulator keeps everything in memory. When it restarts, the table, bucket and products are
+gone, and the backend recreates and reseeds them on its next start.
 
 ```bash
 mkdir -p ~/.aws/emulator/9297
@@ -93,6 +119,8 @@ PORT=9297
 docker run --rm --memory=2g --memory-swap=2g -p 127.0.0.1:$PORT:$PORT \
   -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" \
   aws-emulator -p $PORT
+( . ~/.aws/emulator/9297.env && aws dynamodb scan --table-name cloudcart-products --select COUNT )
+( . ~/.aws/emulator/9297.env && aws s3 ls s3://cloudcart-images --recursive )  
 ```
 
 Telemetry is on by default. Add `-e EMULATOR_TELEMETRY=off` to that command to turn it off.
@@ -103,6 +131,8 @@ Telemetry is on by default. Add `-e EMULATOR_TELEMETRY=off` to that command to t
 cloudcart/
 ├── README.md
 ├── .gitignore
+├── emulator/
+│   └── Dockerfile                     # Builds the aws-emulator image (see "Emulator")
 ├── scripts/
 │   ├── emulator-env.sh                # Sourced by the others: checks the emulator is up, loads
 │   │                                  #   ~/.aws/emulator/9297.env, verifies account 000000000000
