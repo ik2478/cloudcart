@@ -193,3 +193,7 @@ cloudcart/
 Not committed (see `.gitignore`): `frontend/node_modules/`, `backend/build/`, `backend/.gradle/`
 and `.aws-emulator/` (local logs). The emulator's per-run files live in `~/.aws/emulator/9297/`,
 outside the repo.
+
+## License
+
+[Apache License 2.0](LICENSE)
