@@ -20,3 +20,5 @@ cloudcart:
     table-name: cloudcart-products
     bucket-name: cloudcart-images
   seed: true
+  metrics:
+    enabled: true

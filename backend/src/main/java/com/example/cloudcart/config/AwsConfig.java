@@ -90,7 +90,7 @@ public class AwsConfig {
         return b.build();
     }
 
-    private static TrustManagerFactory trustManagersFor(Path pem) throws Exception {
+    static TrustManagerFactory trustManagersFor(Path pem) throws Exception {
         KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
         ks.load(null, null);
         try (InputStream in = Files.newInputStream(pem)) {
